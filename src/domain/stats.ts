@@ -1,4 +1,4 @@
-import type { AppData, DateStr, Log } from './types'
+import type { AppData, BodyComp, DateStr, Log, Weight } from './types'
 import { addDays, monday } from './dates'
 import type { WeekInfo } from './program'
 import { hydroDay } from './hydration'
@@ -50,7 +50,7 @@ export const minHealthyKg = (cm: number) => Math.ceil(18.5 * (cm / 100) ** 2)
 
 /** Moyenne des pesées sur 7 jours glissants : lisse les variations d'eau. */
 export const weightTrend = (d: AppData) => d.weights.map(w => ({
-  date: w.date, kg: w.kg, trend: Math.round(mean(d.weights.filter(x => x.date <= w.date && x.date > addDays(w.date, -7)).map(x => x.kg))! * 10) / 10,
+  date: w.date, kg: w.kg, trend: Math.round(mean(d.weights.filter(x => x.date <= w.date && x.date > addDays(w.date, -7)).map(x => x.kg))! * 100) / 100,
 }))
 
 /** Première et meilleure séance par exercice. */
@@ -71,3 +71,24 @@ export const HABITS: { id: string; label: string }[] = [
   { id: 'legumes', label: 'Légumes à 2 repas' }, { id: 'proteines', label: 'Protéines à chaque repas' }, { id: 'sucre', label: 'Sans boisson sucrée' },
   { id: 'maison', label: 'Un repas fait maison' }, { id: 'faim', label: 'Mangé à ma faim, sans excès' },
 ]
+
+export type BodyKey = keyof BodyComp
+export const BODY: { k: BodyKey; label: string; unit: string; min: number; max: number }[] = [
+  { k: 'fat', label: 'Masse grasse', unit: '%', min: 2, max: 70 },
+  { k: 'muscle', label: 'Masse musculaire', unit: 'kg', min: 10, max: 150 },
+  { k: 'water', label: 'Eau corporelle', unit: '%', min: 20, max: 80 },
+  { k: 'visceral', label: 'Graisse viscérale', unit: 'niv.', min: 0.5, max: 60 },
+  { k: 'bone', label: 'Masse osseuse', unit: 'kg', min: 0.5, max: 8 },
+  { k: 'bmr', label: 'Métabolisme de base', unit: 'kcal', min: 600, max: 5000 },
+]
+export function validateBody(w: Weight): string | null {
+  for (const b of BODY) { const v = w[b.k]; if (v !== undefined && (v < b.min || v > b.max)) return `${b.label} : valeur attendue entre ${b.min.toLocaleString('fr-FR')} et ${b.max.toLocaleString('fr-FR')} ${b.unit}.` }
+  if ((w.muscle ?? 0) + (w.kg * (w.fat ?? 0)) / 100 > w.kg * 1.02) return 'Muscle et graisse dépassent ton poids total : vérifie les valeurs. Le muscle se saisit en kg, la graisse en %.'
+  return null
+}
+export const fatKg = (w: Weight) => (w.fat === undefined ? undefined : (w.kg * w.fat) / 100)
+/** Première et dernière valeur saisies d'une mesure sur une période. */
+export function bodyChange(d: AppData, get: (w: Weight) => number | undefined, from = '', to = '9999') {
+  const v = d.weights.filter(w => w.date >= from && w.date <= to).map(get).filter((x): x is number => x !== undefined)
+  return v.length ? { first: v[0], last: v.at(-1)!, n: v.length, diff: v.at(-1)! - v[0] } : null
+}

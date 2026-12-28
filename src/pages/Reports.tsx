@@ -22,6 +22,8 @@ export function Reports() {
       <Stat label="Temps de marche" value={fDur(r.t.walkMin)} note={delta(r.t.walkMin, r.prev?.walkMin, ' min')} />
       <Stat label="Endurance" value={r.t.longestRun ? fNum(r.t.longestRun) : null} unit="min" note="course la plus longue" />
       <Stat label="Renforcement" value={r.t.volume || null} unit="pts" note={delta(r.t.volume, r.prev?.volume)} />
+      {r.body.fatKg && <Stat label="Graisse" value={fNum(r.body.fatKg.last)} unit="kg" note={r.body.fatKg.n > 1 ? `${r.body.fatKg.diff > 0 ? '+' : ''}${fNum(r.body.fatKg.diff)} kg sur le mois` : 'une seule mesure'} />}
+      {r.body.muscle && <Stat label="Muscle" value={fNum(r.body.muscle.last)} unit="kg" note={r.body.muscle.n > 1 ? `${r.body.muscle.diff > 0 ? '+' : ''}${fNum(r.body.muscle.diff)} kg sur le mois` : 'une seule mesure'} />}
       <Stat label="Hydratation" value={r.hydro.avgMl === null ? null : fL(r.hydro.avgMl)} note={`${r.hydro.days} jours suivis`} />
       <Stat label="Sommeil" value={r.sleep.avgMin === null ? null : fDur(r.sleep.avgMin)} note={`${r.sleep.nights} nuits suivies`} />
       <Stat label="Régularité" value={r.sleep.regularityMin === null ? null : `± ${Math.round(r.sleep.regularityMin)}`} unit="min" note="horaires de sommeil" />

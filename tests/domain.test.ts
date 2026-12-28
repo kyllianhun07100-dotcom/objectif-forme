@@ -218,6 +218,16 @@ describe('bilan et statistiques', () => {
   })
 })
 
+describe('composition corporelle', () => {
+  it('le bilan voit la perte de graisse même à poids stable, sans rien inventer', () => {
+    const d = data({ weights: [{ date: '2026-01-05', kg: 90, fat: 30, muscle: 59 }, { date: '2026-01-12', kg: 90 }, { date: '2026-01-28', kg: 90, fat: 28.5, muscle: 60 }] })
+    const r = buildReport(d, buildProgram(d, '2026-02-02'), '2026-01', '2026-02-02')
+    expect(r.body.fatKg!.n).toBe(2); expect(r.body.fatKg!.diff).toBeCloseTo(-1.35)
+    expect(r.good.join()).toMatch(/Masse grasse en baisse/); expect(r.good.join()).toMatch(/musculaire en hausse/)
+    d.weights = [{ date: '2026-01-05', kg: 90 }]; expect(buildReport(d, [], '2026-01', '2026-02-02').body.fatKg).toBeNull()
+  })
+})
+
 describe('rappels', () => {
   it('aucun rappel d’eau pendant le sommeil, même avec une plage de 24 h', () => {
     const d = data(); d.settings.reminders.hydration = { on: true, start: '00:00', end: '23:59', every: 60 }

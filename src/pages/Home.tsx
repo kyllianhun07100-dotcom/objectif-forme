@@ -81,7 +81,7 @@ export function Home() {
       </Card>
 
       <Card title="Poids" action={<button className="btn btn-g" onClick={() => go('poids')}>Me peser</button>}>
-        <div className="flex items-end justify-between"><Stat label="Dernière pesée" value={fNum(kg)} unit="kg" /><ScaleIcon className="text-mute" /></div><div className="my-3"><Bar pct={prog} label="Vers le poids objectif" /></div><div className="flex justify-between text-sm text-mute"><span>Départ {fNum(p.startKg)} kg</span><span>Objectif {fNum(target)} kg</span></div>
+        <div className="flex items-end justify-between"><Stat label="Dernière pesée" value={fNum(kg, 2)} unit="kg" /><ScaleIcon className="text-mute" /></div><div className="my-3"><Bar pct={prog} label="Vers le poids objectif" /></div><div className="flex justify-between text-sm text-mute"><span>Départ {fNum(p.startKg)} kg</span><span>Objectif {fNum(target)} kg</span></div>
       </Card>
 
       <Card title="Ma semaine">

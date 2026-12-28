@@ -27,7 +27,7 @@ try {
       let c = 0
       for (let i = 0; i < 70; i++) { const w = new Date(t0 + i * day).getUTCDay(), x = ds(i), s = (i * 7) % 5
         if ([1, 3, 5].includes(w) && i % 11) { const r = w === 3; rec('logs', `l${i}`, { id: `l${i}`, date: x, type: r ? 'renfo' : 'course', sessionId: `plan-${ds(0)}:${x}`, title: r ? 'Renforcement A' : 'Course / marche', minutes: 38, runMin: r ? 0 : 6 + i * .25, walkMin: r ? 0 : 22, km: r ? null : 3 + i * .02, rpe: 5 + (i % 3), notes: '', exercises: r ? [{ id: 'squat', tier: 0, sets: [8 + (c / 2 | 0), 8 + (c++ / 2 | 0)] }, { id: 'planche', tier: 0, sets: [20 + c * 2, 20 + c * 2] }] : [] }) }
-        if (i % 3 === 0) rec('weights', x, { date: x, kg: Math.round((94 - i * .055 + (s - 2) * .15) * 10) / 10 })
+        if (i % 3 === 0) rec('weights', x, { date: x, kg: Math.round((94 - i * .055 + (s - 2) * .15) * 10) / 10, fat: Math.round((29 - i * .04) * 10) / 10, muscle: 61.2, water: 51.3, visceral: 9, bone: 3.2, bmr: 1890 })
         if (i % 9) rec('sleeps', x, { date: x, bed: ['22:40', '23:10', '23:30', '22:50', '00:05'][s], asleep: ['22:55', '23:25', '23:45', '23:05', '00:25'][s], wake: w % 6 ? '06:30' : '08:15', awakenings: s % 3, quality: 3 + (s % 3), fatigue: 1 + (s % 3), targetMin: 480 })
         rec('days', x, { date: x, hydroGoal: 2700 }); for (let j = 0; j < 4 + (s % 3); j++) rec('drinks', `d${i}-${j}`, { id: `d${i}-${j}`, date: x, time: `${9 + j * 2}:00`.padStart(5, '0'), kind: j === 1 ? 'the-cafe' : 'eau', ml: 500 }) }
       localStorage.setItem(k, JSON.stringify(d))

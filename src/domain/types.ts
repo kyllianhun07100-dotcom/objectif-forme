@@ -50,7 +50,9 @@ export interface Settings {
   reminders: Reminders
 }
 
-export interface Weight { date: DateStr; kg: number }
+/** Mesures facultatives d'une balance à impédancemétrie : recopiées par l'utilisateur, jamais estimées par l'application. */
+export interface BodyComp { fat?: number; muscle?: number; water?: number; visceral?: number; bone?: number; bmr?: number }
+export interface Weight extends BodyComp { date: DateStr; kg: number }
 
 export type DrinkKind = 'eau' | 'the-cafe' | 'lait' | 'jus-soda' | 'alcool' | 'autre'
 export interface Drink { id: string; date: DateStr; time: TimeStr; kind: DrinkKind; ml: number }

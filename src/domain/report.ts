@@ -1,7 +1,7 @@
 import type { AppData, DateStr } from './types'
 import { addDays, dow, fDur, fL, fNum, monthEnd, monthOf, monthStart, nextMonth, prevMonth } from './dates'
 import { allSessions, configOf, createPlan, WEEKS, type WeekInfo } from './program'
-import { hydroAvg, totals } from './stats'
+import { bodyChange, fatKg, hydroAvg, totals } from './stats'
 import { sleepStats } from './sleep'
 
 export interface Report {
@@ -11,6 +11,7 @@ export interface Report {
   planned: number; done: number; adherence: number | null
   hydro: ReturnType<typeof hydroAvg>; sleep: ReturnType<typeof sleepStats>
   objectives: { label: string; ok: boolean; detail: string }[]
+  body: { fatKg: ReturnType<typeof bodyChange>; muscle: ReturnType<typeof bodyChange> }
   good: string[]; improve: string[]
   proposal: { days: number[]; minutes: number; reasons: string[] }
 }
@@ -58,6 +59,12 @@ export function buildReport(d: AppData, weeks: WeekInfo[], ym: string, now: Date
     if (diff < -0.3) good.push(`Poids en baisse progressive : ${fNum(diff)} kg.`)
     else if (complete) improve.push('Poids stable ce mois-ci. Regarde aussi ton endurance et ton tour de taille : les progrès ne passent pas que par la balance.')
   }
+  const body = { fatKg: bodyChange(d, fatKg, from, to), muscle: bodyChange(d, w => w.muscle, from, to) }
+  if (body.fatKg && body.fatKg.n > 1 && body.fatKg.diff <= -0.3) good.push(`Masse grasse en baisse d’environ ${fNum(-body.fatKg.diff)} kg selon ta balance.`)
+  if (body.muscle && body.muscle.n > 1) {
+    if (body.muscle.diff >= 0.3) good.push(`Masse musculaire en hausse d’environ ${fNum(body.muscle.diff)} kg selon ta balance.`)
+    else if (body.muscle.diff <= -1) improve.push(`Masse musculaire en baisse d’environ ${fNum(-body.muscle.diff)} kg selon ta balance : garde le renforcement et des protéines à chaque repas.`)
+  }
   if (hydro.days >= 5) (hydro.avgPct! >= 0.9 ? good : improve).push(hydro.avgPct! >= 0.9 ? `Hydratation bien tenue : ${fL(hydro.avgMl!)} par jour en moyenne.` : `${fL(hydro.avgMl!)} d’eau par jour en moyenne : ajoute un verre au réveil et un à chaque repas.`)
   if (sleep.nights >= 5) {
     if (sleep.reached / sleep.nights >= 0.66) good.push(`Sommeil suffisant : ${fDur(sleep.avgMin!)} en moyenne.`)
@@ -67,7 +74,7 @@ export function buildReport(d: AppData, weeks: WeekInfo[], ym: string, now: Date
   if (hydro.days < 5) improve.push('Peu de jours d’hydratation saisis : le bilan sera plus juste avec un suivi régulier.')
   if (sleep.nights < 5) improve.push('Peu de nuits saisies : renseigne ton sommeil le matin pour affiner les conseils.')
 
-  return { ym, complete, from, to, weightStart, weightEnd, t, prev, planned: ss.length, done, adherence, hydro, sleep, objectives, good, improve, proposal: propose(d, adherence, t.rpe, ss.length) }
+  return { ym, complete, from, to, weightStart, weightEnd, t, prev, planned: ss.length, done, adherence, hydro, sleep, objectives, body, good, improve, proposal: propose(d, adherence, t.rpe, ss.length) }
 }
 
 function propose(d: AppData, adherence: number | null, rpe: number | null, n: number): Report['proposal'] {
