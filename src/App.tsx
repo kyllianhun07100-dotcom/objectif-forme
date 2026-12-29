@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
-import { BarChart3, CalendarDays, CloudOff, Droplets, Dumbbell, FileText, Home as HomeI, LayoutGrid, ListChecks, Moon, Scale, UserRound, type LucideIcon } from 'lucide-react'
+import { BarChart3, CalendarDays, CloudOff, Droplets, Dumbbell, FileText, Home as HomeI, LayoutGrid, ListChecks, Moon, Scale, UserRound, Utensils, type LucideIcon } from 'lucide-react'
 import { useStore } from './data/store'
 import { useSync } from './data/sync'
 import { go, useRoute, type Route } from './ui/app'
@@ -13,6 +13,7 @@ const NAV: { r: Route; l: string; i: LucideIcon; C: React.ComponentType }[] = [
   { r: 'programme', l: 'Programme', i: ListChecks, C: L(() => import('./pages/Program'), 'Program') },
   { r: 'entrainements', l: 'Entraînements', i: Dumbbell, C: L(() => import('./pages/Training'), 'Training') },
   { r: 'hydratation', l: 'Hydratation', i: Droplets, C: L(() => import('./pages/Hydration'), 'Hydration') },
+  { r: 'repas', l: 'Repas', i: Utensils, C: L(() => import('./pages/Meals'), 'Meals') },
   { r: 'sommeil', l: 'Sommeil', i: Moon, C: L(() => import('./pages/Sleep'), 'SleepPage') },
   { r: 'poids', l: 'Suivi du poids', i: Scale, C: L(() => import('./pages/Weight'), 'WeightPage') },
   { r: 'statistiques', l: 'Statistiques', i: BarChart3, C: L(() => import('./pages/Stats'), 'Stats') },

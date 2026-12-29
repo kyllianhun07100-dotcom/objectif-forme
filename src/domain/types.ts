@@ -39,7 +39,12 @@ export interface Reminders {
   monthly: { on: boolean; time: TimeStr }
 }
 
+export type Slot = 'matin' | 'midi' | 'gouter' | 'soir'
+/** Goûts et allergies ; kcal = objectif choisi à la main. */
+export interface FoodPrefs { avoid: string[]; liked: string[]; disliked: string[]; kcal: number | null }
+
 export interface Settings {
+  food?: FoodPrefs
   /** Heure de réveil par jour, index 0 = dimanche. */
   wake: TimeStr[]
   prepMin: number
@@ -82,6 +87,10 @@ export interface Day {
   hydroDone?: boolean
   sleepDone?: boolean
   habits?: string[]
+  /** Recettes choisies à la main, par repas. */
+  menu?: Partial<Record<Slot, string>>
+  /** Repas validés, avec les valeurs du moment. */
+  meals?: Partial<Record<Slot, { id: string; name: string; kcal: number; p: number }>>
 }
 
 export type SessionType = 'course' | 'longue' | 'renfo' | 'marche' | 'recup'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Droplets, Moon, Play, Scale as ScaleIcon, Utensils, Footprints, Plus } from 'lucide-react'
+import { Droplets, Moon, Play, Scale as ScaleIcon, Utensils, Footprints, Plus, Check } from 'lucide-react'
 import { addDays, fDur, fL, fLong, fNum, fWd, monday, range } from '../domain/dates'
 import { currentWeek, sessionsOn, walkGoal, WEEKS, type Session } from '../domain/program'
 import { hydroDay, weightAt } from '../domain/hydration'
@@ -14,6 +14,8 @@ import { Bar, Card, CheckBtn, Field, Note, num, NumInput, Page, Rings, Row, Scal
 import { LogForm, SleepForm, type LogDraft } from '../ui/forms'
 import { Player, SessionDetail, TypeIcon } from '../ui/session'
 import { C } from '../ui/charts'
+import { menuOf, SLOTS } from '../domain/food'
+import { Plate } from '../ui/Plate'
 
 export const addWater = (ml: number, today: string) => { const id = uid(); put('drinks', id, { id, date: today, time: nowTime(), kind: 'eau', ml }); patchDay(today, {}); toast(`+${ml} ml d’eau`, 'ok', () => { del('drinks', id) }) }
 
@@ -29,6 +31,7 @@ export function Home() {
   const kg = weightAt(d, today), target = p.goalKg, prog = p.startKg === target ? 1 : Math.max(0, Math.min(1, (p.startKg - kg) / (p.startKg - target)))
   const mon = monday(today), wt = totals(d, mon, today), wdone = weeks.flatMap(w => w.sessions).filter(x => x.date >= mon && x.date <= addDays(mon, 6) && x.status !== 'skipped')
 
+  const menu = menuOf(d, today)
   const goals: { label: string; sub: string; on: boolean; color: string; toggle: () => void }[] = []
   if (s && !s.suspended) goals.push({ label: s.type === 'renfo' ? 'Renforcement musculaire' : s.run ? 'Course' : 'Marche (séance)', sub: `${s.title}, ${s.minutes} min`, on: s.status === 'done', color: s.type === 'renfo' ? '#c6f24e' : s.run ? C.run : C.walk,
     toggle: () => { if (s.status === 'done') { const l = d.logs.find(x => x.sessionId === s.id); if (l) del('logs', l.id, 'Séance dévalidée') } else setDraft({ session: s }) } })
@@ -90,8 +93,9 @@ export function Home() {
         <p className="mt-3 text-sm text-mute">{d.logs.filter(l => !l.habit).length} séances depuis le début.</p>
       </Card>
 
-      <Card title={<span className="flex items-center gap-2"><Utensils size={19} />Alimentation</span>}>
-        <p className="mb-1 text-sm text-mute">Des repères simples, sans compter les calories.</p>
+      <Card title={<span className="flex items-center gap-2"><Utensils size={19} />Repas du jour</span>} action={<button className="btn btn-g" onClick={() => go('repas')}>Recettes</button>}>
+        <div className="mb-3 divide-y divide-line">{SLOTS.filter(x => menu[x.v]).map(x => <Row key={x.v} title={day?.meals?.[x.v]?.name ?? menu[x.v]!.name} sub={x.l} icon={<span className="w-14 flex-none"><Plate r={menu[x.v]!} /></span>} right={day?.meals?.[x.v] ? <Check size={18} className="text-accent" aria-label="Mangé" /> : undefined} onClick={() => go('repas')} />)}</div>
+        <h3 className="mt-4">Habitudes du jour</h3>
         {HABITS.map(x => { const on = !!day?.habits?.includes(x.id); return <div key={x.id} className="flex items-center gap-2"><CheckBtn on={on} label={x.label} onClick={() => patchDay(today, { habits: on ? day!.habits!.filter(y => y !== x.id) : [...(day?.habits ?? []), x.id] })} /><span>{x.label}</span></div> })}
       </Card>
 

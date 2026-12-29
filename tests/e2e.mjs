@@ -88,6 +88,19 @@ try {
     const w = (await db()).filter(r => r.col === 'weights').map(r => r.data).at(-1); assert.deepEqual([w.kg, w.fat, w.muscle, w.subcut, w.skeletal, w.protein, w.bodyAge, 'water' in w], [90.85, 28.4, 61.25, 19.5, 43.1, 16.2, 40, false]); await page.getByText('Masse maigre', { exact: true }).waitFor()
     await page.getByLabel('Mesure affichée').selectOption({ label: 'Graisse corporelle' }); await page.getByRole('img', { name: 'Graisse corporelle' }).waitFor()
   })
+  await step('repas : validation, recette, changement, exclusion', async () => {
+    await page.goto(URL0 + '#repas'); await page.getByRole('heading', { name: 'Menu du jour' }).waitFor()
+    await page.getByRole('checkbox', { name: 'Mangé : Midi' }).click(); await page.getByText('dans tes repas validés').waitFor()
+    const day = async () => (await db()).filter(r => r.col === 'days').map(r => r.data).find(x => x.meals); const m = (await day()).meals.midi; assert.ok(m.kcal > 400 && m.p > 15, JSON.stringify(m))
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/repas.png` })
+    await btn('Changer : Soir').click(); await page.getByRole('dialog').getByRole('button', { name: /^Spaghettis bolognaise/ }).click(); assert.equal((await day()).menu.soir, 'bolognaise')
+    await btn(/^Spaghettis bolognaise/).first().click(); await page.getByRole('radio', { name: '4', exact: true }).click(); await page.getByText('Ingrédients pour 4 personnes').waitFor()
+    if (SHOTS) { await page.getByRole('dialog').evaluate(e => { e.style.maxHeight = 'none' }); await page.setViewportSize({ width: 390, height: 1500 }); await page.screenshot({ path: `${SHOTS}/recette.png` }); await page.getByRole('dialog').evaluate(e => { e.style.maxHeight = '' }); await page.setViewportSize({ width: 390, height: 844 }) }
+    await btn('J’aime').click(); await btn('Fermer').click()
+    await btn('Bœuf', true).click(); assert.equal(await btn(/^Spaghettis bolognaise/).count(), 0); await btn('Bœuf', true).click()
+    await btn('Demain').or(page.getByRole('radio', { name: 'Demain' })).first().click(); assert.equal(await page.getByRole('checkbox', { name: /^Mangé/ }).count(), 0)
+    await page.goto(URL0 + '#accueil'); await page.getByLabel('Mangé', { exact: true }).waitFor()
+  })
   await step('profil : modification, export, agenda, import', async () => {
     await page.goto(URL0 + '#profil'); await page.getByRole('radio', { name: '60 min' }).click(); await btn('Enregistrer les modifications').first().click(); await page.getByText('programme ajusté').waitFor()
     const dl = async n => { const [f] = await Promise.all([page.waitForEvent('download'), btn(n, n === 'Exporter').click()]); return f }

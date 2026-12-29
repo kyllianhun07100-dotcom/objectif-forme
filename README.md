@@ -35,7 +35,7 @@ La clé `anon` est publique par conception : c'est la sécurité par ligne (RLS)
 src/domain/    règles métier pures et testées (programme, coach, sommeil, eau, bilans, rappels)
 src/data/      enregistrements, stockage local, synchronisation
 src/ui/        composants, graphiques, séance guidée, notifications
-src/pages/     les 10 rubriques et le questionnaire
+src/pages/     les 11 rubriques et le questionnaire
 supabase/      schéma, sécurité par ligne, suppression de compte
 tests/         unitaires, synchronisation sur Postgres embarqué, parcours navigateur
 ```
@@ -48,6 +48,7 @@ La progression n'est jamais stockée : elle est recalculée depuis les séances,
 
 ## Limites connues
 
+- **Repas** : calories et protéines sont calculées depuis une table d'aliments usuelle ; ce sont des estimations. Aucun déficit n'est proposé avant 18 ans ni sans feu vert médical.
 - **Rappels application fermée** : un site web ne peut pas se réveiller seul. Utilise « Exporter vers l'agenda » dans le profil, dont les alarmes sonnent toujours. Des notifications push demanderaient un serveur d'envoi.
 - **Capteurs** : aucune donnée de pas, de sommeil ou de fréquence cardiaque n'est lue ni inventée. Une PWA n'a pas accès à Apple Santé ni à Health Connect.
 - **Sans compte**, les données restent sur l'appareil : exporte régulièrement une sauvegarde.

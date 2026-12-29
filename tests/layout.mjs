@@ -5,7 +5,7 @@ import { mkdirSync } from 'node:fs'
 const { chromium } = createRequire(import.meta.url)('playwright')
 const PORT = 4179, URL0 = `http://localhost:${PORT}/`, SHOTS = process.env.SHOTS
 if (SHOTS) mkdirSync(SHOTS, { recursive: true })
-const PAGES = ['accueil', 'programme', 'entrainements', 'hydratation', 'sommeil', 'poids', 'statistiques', 'bilans', 'calendrier', 'profil']
+const PAGES = ['accueil', 'programme', 'entrainements', 'hydratation', 'repas', 'sommeil', 'poids', 'statistiques', 'bilans', 'calendrier', 'profil']
 const browser = await chromium.launch()
 const step = async (n, f) => { await f(); console.log('✓', n) }
 try {

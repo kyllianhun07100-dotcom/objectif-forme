@@ -32,7 +32,7 @@ export function patchDay(date: string, p: Partial<Day>) {
   put('days', date, next)
 }
 
-export const ROUTES = ['accueil', 'programme', 'entrainements', 'hydratation', 'sommeil', 'poids', 'statistiques', 'bilans', 'calendrier', 'profil'] as const
+export const ROUTES = ['accueil', 'programme', 'entrainements', 'hydratation', 'repas', 'sommeil', 'poids', 'statistiques', 'bilans', 'calendrier', 'profil'] as const
 export type Route = (typeof ROUTES)[number]
 const parse = (): Route => { const h = location.hash.slice(1) as Route; return ROUTES.includes(h) ? h : 'accueil' }
 export function useRoute(): Route {
