@@ -56,7 +56,9 @@ try {
     await page.getByText('Mercredi 7 janvier').first().waitFor(); assert.ok(await page.getByText('0/4').first().isVisible())
   })
   await step('renforcement guidé avec séries, marche du jour', async () => {
-    await page.clock.resume(); await btn('Démarrer').click(); await btn('Passer').click(); await btn('Plus').first().click(); await btn('Série terminée').click(); await page.getByRole('timer').waitFor()
+    await page.clock.resume(); await btn('Démarrer').click(); await btn('Passer').click(); await page.getByRole('img', { name: /^Démonstration/ }).waitFor(); await btn('Plus').first().click()
+    if (SHOTS) { await page.screenshot({ path: `${SHOTS}/serie.png` }); await page.setViewportSize({ width: 375, height: 600 }); await page.screenshot({ path: `${SHOTS}/serie-petit.png` }) }
+    await btn('Série terminée').click(); await page.getByRole('timer').waitFor(); if (SHOTS) { await page.screenshot({ path: `${SHOTS}/repos-petit.png` }); await page.setViewportSize({ width: 390, height: 844 }) }
     await btn('Quitter la séance').click(); await btn('Enregistrer ce qui est fait').click(); await page.getByRole('radio', { name: '6', exact: true }).click(); await btn('Valider', true).click()
     await page.getByText('Séance validée. Bravo').waitFor()
     const l = (await db()).filter(r => r.col === 'logs').map(r => r.data).find(x => x.type === 'renfo'); assert.equal(l.exercises[0].sets[0], 9); assert.equal(l.exercises[0].sets[1], 0)
@@ -66,6 +68,17 @@ try {
     await page.goto(URL0 + '#entrainements'); await btn('Signaler').click(); await page.getByRole('radio', { name: 'Genou' }).click(); await page.getByRole('radio', { name: '4', exact: true }).click(); await btn('Adapter mon programme').click()
     await page.goto(URL0 + '#programme'); await page.getByText('Marche rapide').first().waitFor()
     await page.goto(URL0 + '#entrainements'); await btn('Résolue').click(); await page.getByText('Aucune douleur en cours').waitFor()
+  })
+  await step('démonstrations : toutes les variantes s’ouvrent, s’animent et se mettent en pause', async () => {
+    await page.goto(URL0 + '#entrainements')
+    for (const n of ['Squat', 'Pompes', 'Gainage planche', 'Fentes', 'Mountain climbers', 'Abdominaux', 'Pont fessier', 'Gainage latéral', 'Chaise au mur', 'Superman', 'Dead bug', 'Mollets']) {
+      await page.getByRole('button', { name: new RegExp(`^${n}`) }).last().click()
+      for (const v of ['Facile', 'Moyen', 'Avancé']) { await page.getByRole('radio', { name: v }).click(); await page.getByRole('img', { name: /^Démonstration/ }).waitFor() }
+      await btn('Fermer').click()
+    }
+    await page.getByRole('button', { name: /^Squat/ }).last().click(); const pic = () => page.locator('dialog svg').first().innerHTML().then(() => page.getByRole('img', { name: /^Démonstration/ }).innerHTML())
+    const a = await pic(); await page.clock.runFor(900); assert.notEqual(await pic(), a); await btn('Pause').click(); const c = await pic(); await page.clock.runFor(900); assert.equal(await pic(), c)
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/demo.png` }); await btn('Fermer').click()
   })
   await step('poids : écart suspect à confirmer', async () => {
     await page.goto(URL0 + '#poids'); await page.getByLabel('Poids', { exact: true }).fill('61'); await btn('Enregistrer').click(); await page.getByText('Écart important').waitFor(); assert.equal(await count('weights'), 1)

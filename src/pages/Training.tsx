@@ -11,10 +11,11 @@ import { Card, Empty, Note, Page, Row } from '../ui/kit'
 import { LogForm, PainForm, type LogDraft } from '../ui/forms'
 import { Player, SessionDetail, TypeIcon } from '../ui/session'
 import { ReorgCard } from './Program'
+import { DemoModal, Still } from '../ui/Demo'
 
 export function Training() {
   const { d, today, weeks } = useApp()
-  const [draft, setDraft] = useState<LogDraft | null>(null), [play, setPlay] = useState<Session | null>(null), [pain, setPain] = useState(false), [n, setN] = useState(15)
+  const [draft, setDraft] = useState<LogDraft | null>(null), [play, setPlay] = useState<Session | null>(null), [pain, setPain] = useState(false), [n, setN] = useState(15), [demo, setDemo] = useState<string | null>(null)
   const r = readiness(d, today), list = sessionsOn(weeks, today).map(s => adaptSession(s, r)), pains = activePains(d, today), logs = [...d.logs].reverse()
   return <Page title="Entraînements" sub={fLong(today)} action={<button className="btn btn-p" onClick={() => setDraft({})}><Plus size={18} />Activité libre</button>}>
     <ReorgCard />
@@ -31,7 +32,8 @@ export function Training() {
       </div>
       <Card title="Historique">{logs.length ? <div className="divide-y divide-line">{logs.slice(0, n).map(l => <Row key={l.id} icon={<TypeIcon type={l.type} size={40} />} title={l.title} sub={`${fShort(l.date)}, ${summary(l)}`} onClick={() => setDraft({ log: l })} />)}</div> : <Empty>Tes séances validées apparaîtront ici, et tu pourras les corriger.</Empty>}{logs.length > n && <button className="btn mt-3 w-full" onClick={() => setN(n + 30)}>Voir plus</button>}</Card>
     </div>
-    <Card title="Bibliothèque d’exercices" className="mt-4"><div className="grid gap-x-8 md:grid-cols-2">{EXERCISES.map(e => <details key={e.id} className="border-b border-line py-2"><summary className="flex min-h-11 items-center justify-between gap-3"><span className="font-medium">{e.label}</span><span className="text-right text-sm text-mute">{e.muscles}</span></summary><ol className="mt-1 grid gap-2 pb-2">{e.tiers.map((t, i) => <li key={t.name}><b>{t.name}</b><span className="text-sm text-mute"> · {['facile', 'moyen', 'avancé'][i]}</span><p className="text-[.95rem] text-mute">{t.how}</p></li>)}</ol></details>)}</div></Card>
+    <Card title="Démonstrations des exercices" className="mt-4"><p className="-mt-2 mb-4 text-mute">Touche un exercice pour voir le mouvement animé, en trois niveaux.</p><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{EXERCISES.map(e => <button key={e.id} className="overflow-hidden rounded-2xl bg-up text-left hover:bg-[#2a2f35]" onClick={() => setDemo(e.id)}><span className="block bg-[#0f1214]"><Still id={e.id} /></span><span className="block px-3 py-2.5"><span className="block font-medium">{e.label}</span><span className="block text-sm text-mute">{e.muscles}</span></span></button>)}</div></Card>
+    {demo && <DemoModal id={demo} onClose={() => setDemo(null)} />}
     {draft && <LogForm draft={draft} onClose={() => setDraft(null)} />}{play && <Player session={play} onClose={() => setPlay(null)} />}{pain && <PainForm onClose={() => setPain(false)} />}
   </Page>
 }

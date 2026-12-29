@@ -6,6 +6,7 @@ import { TYPE_LABEL, type Session } from '../domain/program'
 import { Modal, useNow } from './kit'
 import { LogForm, type LogDraft } from './forms'
 import { C } from './charts'
+import { Demo, DemoModal, DemoThumb } from './Demo'
 
 export const TYPE_COLOR: Record<SessionType, string> = { course: C.run, longue: C.run, renfo: '#c6f24e', marche: C.walk, recup: C.walk }
 export function TypeIcon({ type, size = 44 }: { type: SessionType; size?: number }) {
@@ -14,9 +15,9 @@ export function TypeIcon({ type, size = 44 }: { type: SessionType; size?: number
 }
 
 export function SessionDetail({ s }: { s: Session }) {
-  if (s.exercises) return <ol className="grid gap-1">{s.exercises.map(e => { const x = exById(e.id), t = x.tiers[e.tier]
-    return <li key={e.id}><details className="group rounded-xl px-1 py-2 open:bg-up open:px-3"><summary className="flex list-none items-baseline justify-between gap-3 [&::-webkit-details-marker]:hidden"><span><span className="font-medium">{t.name}</span><span className="block text-sm text-mute">{x.muscles}</span></span><span className="num flex-none text-xl">{e.sets} × {e.reps}{x.unit === 's' ? ' s' : ''}{x.perSide && <span className="ml-1 text-sm text-mute">/ côté</span>}</span></summary>
-      <p className="mt-2 text-[.95rem] text-mute">{t.how}</p><p className="mt-1 text-sm text-mute">Repos entre les séries : {e.rest} s</p></details></li> })}</ol>
+  const [demo, setDemo] = useState<{ id: string; tier: number } | null>(null)
+  if (s.exercises) return <><ol className="grid gap-1">{s.exercises.map(e => { const x = exById(e.id), t = x.tiers[e.tier], open = () => setDemo({ id: e.id, tier: e.tier })
+    return <li key={e.id} className="flex items-center gap-3 py-1.5"><DemoThumb id={e.id} tier={e.tier} onClick={open} /><button type="button" className="min-w-0 flex-1 text-left" onClick={open}><span className="font-medium">{t.name}</span><span className="block text-sm text-mute">{x.muscles}</span><span className="block text-sm text-mute">Repos {e.rest} s</span></button><span className="num flex-none text-right text-xl">{e.sets} × {e.reps}{x.unit === 's' ? ' s' : ''}{x.perSide && <span className="block text-sm text-mute">par côté</span>}</span></li> })}</ol>{demo && <DemoModal {...demo} onClose={() => setDemo(null)} />}</>
   const steps = s.run ? [s.warm && ['Échauffement en marchant', `${s.warm} min`], [`${s.run.walk ? 'Course douce / marche' : 'Course continue'}`, s.run.walk ? `${s.run.reps} × (${s.run.run} + ${s.run.walk} min)` : `${s.run.run} min`], s.cool && ['Retour au calme en marchant', `${s.cool} min`]].filter(Boolean) as string[][] : [[s.type === 'recup' ? 'Marche tranquille' : 'Marche rapide', `${s.walk} min`], ...(s.type === 'recup' ? [['Étirements doux', 'si agréable']] : [])]
   return <ul className="divide-y divide-line">{steps.map(([a, b]) => <li key={a} className="flex justify-between gap-3 py-2.5"><span>{a}</span><b className="num text-right text-lg">{b}</b></li>)}</ul>
 }
@@ -48,7 +49,7 @@ export function Player({ session: s, onClose }: { session: Session; onClose: () 
   const [real, setReal] = useState({ run: 0, walk: 0 })
   const [t0] = useState(Date.now)
   const [sets, setSets] = useState<ExerciseLog[]>(() => s.exercises?.map(e => ({ id: e.id, tier: e.tier, sets: Array(e.sets).fill(0) })) ?? [])
-  const [draft, setDraft] = useState<LogDraft | null>(null), [quit, setQuit] = useState(false)
+  const [draft, setDraft] = useState<LogDraft | null>(null), [quit, setQuit] = useState(false), [see, setSee] = useState(false)
   const now = useNow(st.started !== null)
   const ph = list[st.i], el = (st.acc + (st.started ? Math.max(0, now - st.started) : 0)) / 1000
   const x = ph.ex !== undefined ? exById(s.exercises![ph.ex].id) : null, presc = ph.ex !== undefined ? s.exercises![ph.ex] : null
@@ -89,18 +90,20 @@ export function Player({ session: s, onClose }: { session: Session; onClose: () 
       {ph.kind === 'work' && x && presc ? <>
         <p className="text-mute">Série {ph.set! + 1} sur {presc.sets}{x.perSide ? ', de chaque côté' : ''}</p>
         <div className="mt-2 text-4xl font-num font-bold">{ph.label}</div>
-        <p className="mt-3 text-mute">{x.tiers[presc.tier].how}</p>
-        <p className="mt-5 text-mute">{x.unit === 's' ? 'Secondes tenues' : 'Répétitions réalisées'}</p>
+        <div className="mt-3 w-full"><Demo compact id={x.id} tier={presc.tier} /></div>
+        <p className="mt-4 text-mute">{x.unit === 's' ? 'Secondes tenues' : 'Répétitions réalisées'}</p>
         <div className="mt-2 flex items-center gap-5"><button className="icon bg-up size-14!" aria-label="Moins" onClick={() => setReps(Math.max(0, reps - 1))}><Minus /></button><span className="num w-32 text-8xl" aria-live="polite">{reps}</span><button className="icon bg-up size-14!" aria-label="Plus" onClick={() => setReps(reps + 1)}><Plus /></button></div>
         {x.unit === 's' && <p className="num mt-4 text-2xl text-mute">Chrono {mmss(el)}</p>}
-        <button className="btn btn-p mt-8 w-full text-lg" onClick={() => next(false)}>Série terminée</button>
+        <button className="btn btn-p mt-5 w-full text-lg" onClick={() => next(false)}>Série terminée</button>
       </> : <>
         <div className="relative w-full max-w-[300px]"><svg viewBox="0 0 290 290"><g transform="rotate(-90 145 145)" fill="none" strokeWidth="14"><circle cx="145" cy="145" r={R} stroke="#2b3035" /><circle cx="145" cy="145" r={R} stroke={color} strokeLinecap="round" strokeDasharray={`${(1 - pct) * L} ${L}`} /></g></svg>
           <div className="absolute inset-0 grid place-content-center"><div className="font-num text-3xl font-bold">{ph.label}</div><div className="num text-7xl" role="timer">{mmss(Math.ceil(left))}</div></div></div>
         {ph.hint && <p className="mt-4 text-lg">{ph.hint}</p>}{upNext && <p className="mt-1 text-mute">Ensuite : {upNext.label}{upNext.sec ? `, ${mmss(upNext.sec)}` : ''}</p>}
+        {ph.kind === 'rest' && upNext?.ex !== undefined && <div className="mt-4 flex items-center gap-3 rounded-2xl bg-card p-2 pr-4 text-left"><DemoThumb id={s.exercises![upNext.ex].id} tier={s.exercises![upNext.ex].tier} onClick={() => setSee(true)} size={90} /><span className="font-medium">Voir le mouvement</span></div>}
         <div className="mt-6 flex gap-3"><button className="btn btn-p min-w-36 text-lg" onClick={toggle}>{st.started ? <><Pause size={20} />Pause</> : <><Play size={20} />Reprendre</>}</button><button className="btn" onClick={() => next(false)}><SkipForward size={20} />Passer</button></div>
       </>}
     </div>
+    {see && upNext?.ex !== undefined && <DemoModal id={s.exercises![upNext.ex].id} tier={s.exercises![upNext.ex].tier} onClose={() => setSee(false)} />}
     {quit && <Modal title="Arrêter la séance ?" onClose={() => setQuit(false)}><p className="mb-5 text-mute">Tu peux enregistrer ce que tu as déjà fait, ou quitter sans rien garder.</p><div className="grid gap-2"><button className="btn btn-p" onClick={() => { const r = { ...real }; if (ph.kind === 'run') r.run += el; else if (ph.kind === 'walk') r.walk += el; finish(r) }}>Enregistrer ce qui est fait</button><button className="btn" onClick={onClose}>Quitter sans enregistrer</button></div></Modal>}
   </div>
 }
