@@ -83,10 +83,10 @@ try {
   await step('poids : écart suspect à confirmer', async () => {
     await page.goto(URL0 + '#poids'); await page.getByLabel('Poids', { exact: true }).fill('61'); await btn('Enregistrer').click(); await page.getByText('Écart important').waitFor(); assert.equal(await count('weights'), 1)
     await page.getByLabel('Poids', { exact: true }).fill('91'); await btn('Enregistrer').click(); await page.getByText('Pesée enregistrée').waitFor(); assert.equal(await count('weights'), 2)
-    await btn('Ajouter les mesures de ma balance').click(); await page.getByLabel('Masse grasse').fill('28,4'); await page.getByLabel('Masse musculaire').fill('80'); await btn('Enregistrer').click(); await page.getByText('dépassent ton poids total').waitFor()
-    await page.getByLabel('Poids', { exact: true }).fill('90,85'); await page.getByLabel('Masse musculaire').fill('61,25'); await btn('Enregistrer').click(); await page.getByRole('heading', { name: 'Composition corporelle' }).waitFor()
-    const w = (await db()).filter(r => r.col === 'weights').map(r => r.data).at(-1); assert.deepEqual([w.kg, w.fat, w.muscle, 'water' in w], [90.85, 28.4, 61.25, false])
-    await page.getByRole('radio', { name: 'Masse grasse' }).click(); await page.getByRole('img', { name: 'Masse grasse' }).waitFor()
+    await btn('Ajouter les mesures de ma balance').click(); await page.getByLabel('Graisse corporelle').fill('28,4'); await page.getByLabel('Masse musculaire').fill('80'); await btn('Enregistrer').click(); await page.getByText('dépassent ton poids total').waitFor()
+    await page.getByLabel('Poids', { exact: true }).fill('90,85'); await page.getByLabel('Masse musculaire').fill('61,25'); await page.getByLabel('Graisse sous-cutanée').fill('30'); await btn('Enregistrer').click(); await page.getByText('ne peut pas dépasser la graisse').waitFor(); await page.getByLabel('Graisse sous-cutanée').fill('19,5'); await page.getByLabel('Muscle squelettique').fill('43,1'); await page.getByLabel('Protéines').fill('16,2'); await page.getByLabel('Âge corporel').fill('40'); await btn('Enregistrer').click(); await page.getByRole('heading', { name: 'Composition corporelle' }).waitFor()
+    const w = (await db()).filter(r => r.col === 'weights').map(r => r.data).at(-1); assert.deepEqual([w.kg, w.fat, w.muscle, w.subcut, w.skeletal, w.protein, w.bodyAge, 'water' in w], [90.85, 28.4, 61.25, 19.5, 43.1, 16.2, 40, false]); await page.getByText('Masse maigre', { exact: true }).waitFor()
+    await page.getByLabel('Mesure affichée').selectOption({ label: 'Graisse corporelle' }); await page.getByRole('img', { name: 'Graisse corporelle' }).waitFor()
   })
   await step('profil : modification, export, agenda, import', async () => {
     await page.goto(URL0 + '#profil'); await page.getByRole('radio', { name: '60 min' }).click(); await btn('Enregistrer les modifications').first().click(); await page.getByText('programme ajusté').waitFor()

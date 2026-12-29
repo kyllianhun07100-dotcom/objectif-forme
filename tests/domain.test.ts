@@ -7,7 +7,7 @@ import { sleepPlan, sleepStats, sleptMin, validateSleep, latencyMin } from '../s
 import { adaptSession, readiness, weightAlert } from '../src/domain/coach'
 import { applyConfig, buildReport } from '../src/domain/report'
 import { buildIcs, dueReminders, remindersFor } from '../src/domain/reminders'
-import { hydroAvg, totals, weightTrend } from '../src/domain/stats'
+import { DERIVED, validateBody, hydroAvg, totals, weightTrend } from '../src/domain/stats'
 import { data, log, night, profile } from './helpers'
 
 const START = '2026-01-05' // lundi
@@ -219,6 +219,12 @@ describe('bilan et statistiques', () => {
 })
 
 describe('composition corporelle', () => {
+  it('déduit masses et taux, refuse les valeurs incohérentes, n’invente rien', () => {
+    const w = { date: '2026-01-05', kg: 80, fat: 25, muscle: 57, water: 52, protein: 18, subcut: 20 }, get = (l: string, x: typeof w | { date: string; kg: number } = w) => DERIVED.find(y => y.label === l)!.get(x)
+    expect(['Masse grasse', 'Masse maigre', 'Taux musculaire', 'Masse hydrique', 'Masse de protéines'].map(l => Math.round(get(l)! * 100) / 100)).toEqual([20, 60, 71.25, 41.6, 14.4])
+    expect(DERIVED.every(x => x.get({ date: w.date, kg: 80 }) === undefined)).toBe(true)
+    expect(validateBody(w)).toBeNull(); expect(validateBody({ ...w, subcut: 26 })).toMatch(/sous-cutanée/); expect(validateBody({ ...w, water: 65 })).toMatch(/100 %/)
+  })
   it('le bilan voit la perte de graisse même à poids stable, sans rien inventer', () => {
     const d = data({ weights: [{ date: '2026-01-05', kg: 90, fat: 30, muscle: 59 }, { date: '2026-01-12', kg: 90 }, { date: '2026-01-28', kg: 90, fat: 28.5, muscle: 60 }] })
     const r = buildReport(d, buildProgram(d, '2026-02-02'), '2026-01', '2026-02-02')

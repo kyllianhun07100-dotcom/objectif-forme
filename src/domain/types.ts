@@ -51,7 +51,7 @@ export interface Settings {
 }
 
 /** Mesures facultatives d'une balance à impédancemétrie : recopiées par l'utilisateur, jamais estimées par l'application. */
-export interface BodyComp { fat?: number; muscle?: number; water?: number; visceral?: number; bone?: number; bmr?: number }
+export interface BodyComp { fat?: number; muscle?: number; water?: number; visceral?: number; bone?: number; bmr?: number; skeletal?: number; protein?: number; subcut?: number; bodyAge?: number }
 export interface Weight extends BodyComp { date: DateStr; kg: number }
 
 export type DrinkKind = 'eau' | 'the-cafe' | 'lait' | 'jus-soda' | 'alcool' | 'autre'

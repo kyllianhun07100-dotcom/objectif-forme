@@ -73,20 +73,36 @@ export const HABITS: { id: string; label: string }[] = [
 ]
 
 export type BodyKey = keyof BodyComp
+/** Dans l'ordre d'affichage des balances courantes, pour recopier de haut en bas. */
 export const BODY: { k: BodyKey; label: string; unit: string; min: number; max: number }[] = [
-  { k: 'fat', label: 'Masse grasse', unit: '%', min: 2, max: 70 },
+  { k: 'fat', label: 'Graisse corporelle', unit: '%', min: 2, max: 70 },
   { k: 'muscle', label: 'Masse musculaire', unit: 'kg', min: 10, max: 150 },
-  { k: 'water', label: 'Eau corporelle', unit: '%', min: 20, max: 80 },
-  { k: 'visceral', label: 'Graisse viscérale', unit: 'niv.', min: 0.5, max: 60 },
+  { k: 'skeletal', label: 'Muscle squelettique', unit: '%', min: 10, max: 70 },
   { k: 'bone', label: 'Masse osseuse', unit: 'kg', min: 0.5, max: 8 },
+  { k: 'protein', label: 'Protéines', unit: '%', min: 5, max: 30 },
+  { k: 'water', label: 'Eau corporelle', unit: '%', min: 20, max: 80 },
+  { k: 'subcut', label: 'Graisse sous-cutanée', unit: '%', min: 1, max: 65 },
+  { k: 'visceral', label: 'Graisse viscérale', unit: 'niv.', min: 0.5, max: 60 },
+  { k: 'bodyAge', label: 'Âge corporel', unit: 'ans', min: 10, max: 120 },
   { k: 'bmr', label: 'Métabolisme de base', unit: 'kcal', min: 600, max: 5000 },
 ]
 export function validateBody(w: Weight): string | null {
   for (const b of BODY) { const v = w[b.k]; if (v !== undefined && (v < b.min || v > b.max)) return `${b.label} : valeur attendue entre ${b.min.toLocaleString('fr-FR')} et ${b.max.toLocaleString('fr-FR')} ${b.unit}.` }
   if ((w.muscle ?? 0) + (w.kg * (w.fat ?? 0)) / 100 > w.kg * 1.02) return 'Muscle et graisse dépassent ton poids total : vérifie les valeurs. Le muscle se saisit en kg, la graisse en %.'
+  if (w.fat !== undefined && w.subcut !== undefined && w.subcut > w.fat) return 'La graisse sous-cutanée ne peut pas dépasser la graisse corporelle : vérifie les deux valeurs.'
+  if ((w.fat ?? 0) + (w.water ?? 0) + (w.protein ?? 0) > 102) return 'Graisse, eau et protéines dépassent 100 % à elles trois : vérifie les valeurs.'
   return null
 }
 export const fatKg = (w: Weight) => (w.fat === undefined ? undefined : (w.kg * w.fat) / 100)
+const part = (k: BodyKey) => (w: Weight) => (w[k] === undefined ? undefined : (w.kg * w[k]!) / 100)
+/** Mesures que la balance affiche aussi, mais qui se déduisent exactement des autres : jamais à saisir. */
+export const DERIVED: { label: string; unit: string; get: (w: Weight) => number | undefined }[] = [
+  { label: 'Masse grasse', unit: 'kg', get: fatKg },
+  { label: 'Masse maigre', unit: 'kg', get: w => (w.fat === undefined ? undefined : w.kg - fatKg(w)!) },
+  { label: 'Taux musculaire', unit: '%', get: w => (w.muscle === undefined ? undefined : (w.muscle / w.kg) * 100) },
+  { label: 'Masse hydrique', unit: 'kg', get: part('water') },
+  { label: 'Masse de protéines', unit: 'kg', get: part('protein') },
+]
 /** Première et dernière valeur saisies d'une mesure sur une période. */
 export function bodyChange(d: AppData, get: (w: Weight) => number | undefined, from = '', to = '9999') {
   const v = d.weights.filter(w => w.date >= from && w.date <= to).map(get).filter((x): x is number => x !== undefined)
